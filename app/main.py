@@ -1,14 +1,36 @@
-from services.bland_client import make_call
+# from services.bland_client import make_call
+# from schemas import CallRequest
+
+# import asyncio
+
+# async def main():
+#     call = CallRequest(
+#         phone_number= '+91 9701068798',
+#         task= 'just a test call'
+#     )
+#     await make_call(call)
+
+# if __name__ == '__main__':
+#     asyncio.run(main())
+
+
 from schemas import CallRequest
+from services.bland_client import make_call
 
-import asyncio
+from fastapi import FastAPI
 
-async def main():
-    call = CallRequest(
-        phone_number= '+91 9701068798',
-        task= 'just a test call'
-    )
-    await make_call(call)
 
-if __name__ == '__main__':
-    asyncio.run(main())
+app = FastAPI()
+
+@app.get('/')
+def check():
+    return {'status' : 'working'}
+
+@app.post('/call')
+async def create_call(call: CallRequest):
+    result = await make_call(call)
+    
+    return {
+        'message' : 'call request initiated',
+        'bland response' : result
+    }

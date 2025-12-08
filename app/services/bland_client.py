@@ -16,7 +16,8 @@ async def make_call(call_data: CallRequest):
         'phone_number' : call_data.phone_number,
         'task' : call_data.task,
         'voice' : call_data.voice,
-        'first_sentence' : call_data.first_sentence
+        'first_sentence' : call_data.first_sentence,
+        'summary_prompt' : call_data.summary_prompt
         
     }
 
