@@ -1,5 +1,6 @@
 import httpx
 from httpx import Timeout
+from fastapi import HTTPException,status
 
 
 from config import API_KEY,BLAND_CALL_URL,HTTP_TIMEOUT, ANALYZE_URL
@@ -13,7 +14,7 @@ async def make_call(call_data: CallRequest):
         'Content-Type' : 'application/json'
     }
 
-    data = {
+    payload = {
         'phone_number' : call_data.phone_number,
         'task' : call_data.task,
         'voice' : call_data.voice,
@@ -28,24 +29,38 @@ async def make_call(call_data: CallRequest):
         async with httpx.AsyncClient(timeout= Timeout(HTTP_TIMEOUT)) as client:
             response = await client.post(
                 BLAND_CALL_URL,
-                json= data, 
+                json= payload, 
                 headers= headers
         )
-    
-        print('status code:', response.status_code)
-        response.raise_for_status()
-        # print(' raw response:', response.text)
+            
+        if response.status_code >= 400:
+            print('BLAND ERROR:', response.text)
+            raise HTTPException(
+                status_code=response.status_code,
+                details = response.text
+            )
     
         return response.json()
     
-    except httpx.ReadTimeout:
-        print('TimeOut Occured')
-
-    except httpx.HTTPStatusError as e: 
-        print('HTTP error:', e.response.text)
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail= 'Bland API timed out'
+            )
 
     except httpx.RequestError as e:
         print(f'Network error: {e}')
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail= 'Bland AI unreachable'
+        )
+    
+    except Exception as e:
+        print(f'unexpected error: {e}')
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail= 'unexpected error'
+        )
 
 
 
@@ -63,14 +78,39 @@ async def analyze_calls(analyze: CallAnalyze):
 
     URL = ANALYZE_URL.format(call_id = analyze.call_id)
 
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            URL,
-            json= payload,
-            headers= headers
+    try:
+        async with httpx.AsyncClient(timeout= Timeout(HTTP_TIMEOUT)) as client:
+            response = await client.post(
+                URL,
+                json= payload,
+                headers= headers
+            )
+
+        if response.status_code >= 400:
+            print('BLAND ERROR:', response.text)
+            raise HTTPException(
+                status_code=response.status_code,
+                detail = response.text
+            )
+
+        return response.json()
+    
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail= 'Bland API timed out'
+            )
+
+    except httpx.RequestError as e:
+        print(f'Network error: {e}')
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail= 'Bland AI unreachable'
         )
     
-    print('status code:', response.status_code)
-    print(' raw response:', response.text)
-
-    return response.json()
+    except Exception as e:
+        print(f'unexpected error: {e}')
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail= 'unexpected error'
+        )

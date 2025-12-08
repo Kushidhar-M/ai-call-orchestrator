@@ -13,5 +13,5 @@ class CallRequest(BaseModel):
 class CallAnalyze(BaseModel):
 
     goal : str
-    questions : list[list[str]]
+    questions : list[list[str]] | None = None
     call_id : str
