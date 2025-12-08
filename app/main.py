@@ -1,5 +1,5 @@
 # from services.bland_client import make_call
-# from schemas import CallRequest
+# from schemas import CallRequest,
 
 # import asyncio
 
@@ -14,15 +14,15 @@
 #     asyncio.run(main())
 
 
-from schemas import CallRequest
-from services.bland_client import make_call
+from schemas import CallRequest,CallAnalyze
+from services.bland_client import make_call,analyze_calls
 
 from fastapi import FastAPI
 
 
 app = FastAPI()
 
-@app.get('/')
+@app.get('/',tags=['Home'])
 def check():
     return {'status' : 'working'}
 
@@ -34,3 +34,12 @@ async def create_call(call: CallRequest):
         'message' : 'call request initiated',
         'bland response' : result
     }
+
+@app.post('/analyze')
+async def analyze_call(call: CallAnalyze):
+    result = await analyze_calls(call)
+
+    return {
+        'message' : 'call analysis initiated',
+        'bland response' : result
+    } 

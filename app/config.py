@@ -9,4 +9,6 @@ if not API_KEY:
     raise RuntimeError('BLAND_API_KEY is missing in .env file')
 
 BLAND_CALL_URL = 'https://api.bland.ai/v1/calls'
+ANALYZE_URL = 'https://api.bland.ai/v1/calls/{call_id}/analyze'
+
 HTTP_TIMEOUT = 30.0

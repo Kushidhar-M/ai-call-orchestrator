@@ -8,4 +8,10 @@ class CallRequest(BaseModel):
     first_sentence : str = ""
     summary_prompt : str = 'summarize this call in 2-3 sentences'
 
-    
+
+
+class CallAnalyze(BaseModel):
+
+    goal : str
+    questions : list[list[str]]
+    call_id : str
