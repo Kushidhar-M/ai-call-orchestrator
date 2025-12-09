@@ -1,4 +1,4 @@
-from config import API_KEY,BLAND_CALL_URL,HTTP_TIMEOUT, ANALYZE_URL
+from config import API_KEY,BLAND_CALL_URL,HTTP_TIMEOUT, ANALYZE_URL,STOP_CALL_URL
 from schemas import CallRequest,CallAnalyze
 from utils.http_client import post_request
 
@@ -51,3 +51,25 @@ async def analyze_calls(analyze: CallAnalyze):
         headers= headers,
         timeout= HTTP_TIMEOUT
     )
+
+
+
+async def end_call(call_id: str):
+
+    headers = {
+        'authorization' : f'Bearer {API_KEY}',
+        'Content-Type' : 'application/json'
+    }
+
+    URL = STOP_CALL_URL.format(call_id = call_id)
+
+    print('Sending request to Bland....')
+
+
+    return await post_request(
+        url= URL,
+        payload= None,
+        headers= headers,
+        timeout= HTTP_TIMEOUT
+    )
+

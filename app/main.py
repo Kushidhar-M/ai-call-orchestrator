@@ -15,7 +15,7 @@
 
 
 from schemas import CallRequest,CallAnalyze
-from services.bland_client import make_call,analyze_calls
+from services.bland_client import make_call,analyze_calls,end_call
 
 from fastapi import FastAPI
 
@@ -43,3 +43,12 @@ async def analyze_call(call: CallAnalyze):
         'message' : 'call analysis initiated',
         'bland response' : result
     } 
+
+@app.post('/endcall')
+async def stop_call(call_id: str):
+    result = await end_call(call_id)
+
+    return {
+        'message' : 'Call End Request initiated',
+        'bland response' : result
+    }
