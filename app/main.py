@@ -14,10 +14,10 @@
 #     asyncio.run(main())
 
 
-from schemas import CallRequest,CallAnalyze
-from services.bland_client import make_call,analyze_calls,end_call
+from schemas import CallRequest,CallAnalyze,CallList
+from services.bland_client import make_call,analyze_calls,end_call,list_calls
 
-from fastapi import FastAPI
+from fastapi import FastAPI,Depends
 
 
 app = FastAPI()
@@ -52,3 +52,10 @@ async def stop_call(call_id: str):
         'message' : 'Call End Request initiated',
         'bland response' : result
     }
+
+
+@app.get('/list')
+async def get_list(list: CallList = Depends()):
+    result = await list_calls(list)
+
+    return result 

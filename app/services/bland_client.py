@@ -1,6 +1,6 @@
 from config import API_KEY,BLAND_CALL_URL,HTTP_TIMEOUT, ANALYZE_URL,STOP_CALL_URL
-from schemas import CallRequest,CallAnalyze
-from utils.http_client import post_request
+from schemas import CallRequest,CallAnalyze,CallList
+from utils.http_client import post_request, get_request
 
 
 async def make_call(call_data: CallRequest):
@@ -73,3 +73,25 @@ async def end_call(call_id: str):
         timeout= HTTP_TIMEOUT
     )
 
+
+async def list_calls(list: CallList):
+
+    headers = {
+        'authorization' : f'Bearer {API_KEY}',
+        'Content-Type' : 'application/json'
+    }
+
+    params = {
+        'from_number' : list.from_number,
+        'to_number' : list.to_number,
+        'limit' : list.limit
+    }
+
+    URL = BLAND_CALL_URL
+
+    return await get_request(
+        url= URL,
+        headers= headers,
+        params= params,
+        timeout= HTTP_TIMEOUT
+    )

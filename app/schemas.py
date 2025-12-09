@@ -15,3 +15,8 @@ class CallAnalyze(BaseModel):
     goal : str
     questions : list[list[str]] | None = None
     call_id : str
+
+class CallList(BaseModel):
+    from_number : str | None = None
+    to_number : str | None = None 
+    limit : int = 100
