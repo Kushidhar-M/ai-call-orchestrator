@@ -15,7 +15,7 @@
 
 
 from schemas import CallRequest,CallAnalyze,CallList
-from services.bland_client import make_call,analyze_calls,end_call,list_calls
+from services.bland_client import make_call,analyze_calls,end_call,list_calls,details
 
 from fastapi import FastAPI,Depends
 
@@ -59,3 +59,10 @@ async def get_list(list: CallList = Depends()):
     result = await list_calls(list)
 
     return result 
+
+
+@app.get('/details')
+async def call_details(call_id: str):
+    result = await details(call_id)
+
+    return result
