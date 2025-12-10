@@ -3,12 +3,23 @@ from services.bland_client import make_call,analyze_calls,end_call,list_calls,de
 
 from fastapi import FastAPI,Depends
 
+#imports for frontend 
+from fastapi import Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+
 
 app = FastAPI()
+templates = Jinja2Templates(directory="templates")
 
-@app.get('/',tags=['Home'])
-def check():
-    return {'status' : 'working'}
+@app.get('/',response_class=HTMLResponse,tags=['Home'])
+def home(request: Request):
+    return templates.TemplateResponse(
+        'index.html',{
+            'request' :request,
+            'page_title' : 'home '
+        }
+    )
 
 @app.post('/call')
 async def create_call(call: CallRequest):

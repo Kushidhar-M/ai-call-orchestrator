@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title or "AI Caller" }}</title>
+</head>
+<body>
+
+<h3>AI Caller</h3>
+Automate your calls
+<hr>
+
+<div id="startDiv">
+    <button onclick="showCallForm()">Make Call</button>
+    <button onclick="fetchCallList()">View All Calls</button>
+</div>
+
+<br>
+
+<div id="callFormDiv" style="display: none;">
+    <h4>Make a Call</h4>
+
+    <input type="text" id="phone" placeholder="Phone number"><br><br>
+    <input type="text" id="task" placeholder="Task"><br><br>
+    <input type="text" id="first_sentence" placeholder="First sentence"><br><br>
+
+    <select id="voice">
+        <option value="Derek">Derek</option>
+        <option value="Alex">Alex</option>
+        <option value="Sarah">Sarah</option>
+    </select>
+    <br><br>
+
+    <button id="sendCallBtn" onclick="sendCall()">Send Call</button>
+    <button onclick="cancelCall()">Cancel</button>
+</div>
+
+<br>
+
+<div id="result"></div>
+
+<br>
+
+<div id="postCallActions" style="display: none;">
+    <h4>Call Actions</h4>
+    <button onclick="showAnalyze()">Analyze Call</button>
+    <button onclick="endCurrentCall()">End Call</button>
+    <button onclick="getCallDetails()">Call Details</button>
+</div>
+
+<br>
+
+<div id="analyzeDiv" style="display: none;">
+    <h4>Analyze Call</h4>
+    <input type="text" id="goal" placeholder="Goal"><br><br>
+    <input type="text" id="questions" placeholder="Questions (comma separated)"><br><br>
+    <input type="text" id="call_id" readonly><br><br>
+    <button onclick="analyzeCall()">Analyze</button>
+</div>
+
+<br>
+
+<div id="listDiv" style="display:none;">
+    <h4>All Calls</h4>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Call ID</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="callTableBody"></tbody>
+    </table>
+</div>
+
+<script>
+let currentCallId = null;
+
+function showCallForm() {
+    document.getElementById("startDiv").style.display = "none";
+    document.getElementById("callFormDiv").style.display = "block";
+    document.getElementById("postCallActions").style.display = "none";
+    document.getElementById("analyzeDiv").style.display = "none";
+    document.getElementById("listDiv").style.display = "none";
+}
+
+function cancelCall() {
+    document.getElementById("callFormDiv").style.display = "none";
+    document.getElementById("startDiv").style.display = "block";
+}
+
+async function sendCall() {
+    const phone = document.getElementById("phone").value.trim();
+    const task = document.getElementById("task").value.trim();
+    const first_sentence = document.getElementById("first_sentence").value;
+    const voice = document.getElementById("voice").value;
+
+    if (!phone || !task) {
+        alert("Phone number and task are required");
+        return;
+    }
+
+    const btn = document.getElementById("sendCallBtn");
+    btn.disabled = true;
+
+    try {
+        const response = await fetch("/call", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                phone_number: phone,
+                task: task,
+                voice: voice,
+                first_sentence: first_sentence
+            })
+        });
+
+        const data = await response.json();
+        const r = data["bland response"];
+
+        currentCallId = r?.call_id || r?.id || r?.sid;
+
+        document.getElementById("call_id").value = currentCallId;
+
+        const html = `
+            <h4>✅ Call Initiated</h4>
+            <table border="1" cellpadding="6">
+                <tr><th>Call ID</th><td><b>${currentCallId}</b></td></tr>
+                <tr><th>From</th><td>${r.from || "System"}</td></tr>
+                <tr><th>To</th><td>${r.to || phone}</td></tr>
+                <tr><th>Status</th><td>${r.status || "initiated"}</td></tr>
+                <tr><th>Task</th><td>${task}</td></tr>
+                <tr><th>Voice</th><td>${voice}</td></tr>
+            </table>
+        `;
+
+        document.getElementById("result").innerHTML = html;
+
+        document.getElementById("postCallActions").style.display = "block";
+        document.getElementById("callFormDiv").style.display = "none";
+
+    } catch (err) {
+        document.getElementById("result").innerHTML =
+            "<b>Error calling /call</b><br>" + err;
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function endCurrentCall() {
+    const res = await fetch(`/endcall?call_id=${currentCallId}`, { method: "POST" });
+    const data = await res.json();
+
+    document.getElementById("result").innerHTML =
+        "<b>" + data.message + "</b><pre>" +
+        JSON.stringify(data["bland response"], null, 2) +
+        "</pre>";
+}
+
+async function getCallDetails() {
+    if (!currentCallId) {
+        alert("No active call selected");
+        return;
+    }
+
+    const res = await fetch(`/details?call_id=${currentCallId}`);
+    const data = await res.json();
+
+    function formatTime(ts) {
+        if (!ts) return "—";
+        return new Date(ts).toLocaleString();
+    }
+
+    const html = `
+        <h4>📞 Call Details</h4>
+        <table border="1" cellpadding="6" cellspacing="0">
+            <tr><th>Call ID</th><td>${data.call_id}</td></tr>
+            <tr><th>From</th><td>${data.from}</td></tr>
+            <tr><th>To</th><td>${data.to}</td></tr>
+            <tr><th>Status</th><td><b>${data.status}</b></td></tr>
+            <tr><th>Queue Status</th><td>${data.queue_status}</td></tr>
+            <tr><th>Created At</th><td>${formatTime(data.created_at)}</td></tr>
+            <tr><th>Started At</th><td>${formatTime(data.started_at)}</td></tr>
+            <tr><th>Ended At</th><td>${formatTime(data.end_at)}</td></tr>
+            <tr><th>Call Length</th><td>${data.call_length} sec</td></tr>
+            <tr><th>Price</th><td>$${data.price}</td></tr>
+            <tr><th>Answered By</th><td>${data.answered_by}</td></tr>
+            <tr><th>Error</th><td>${data.error_message || "None"}</td></tr>
+            <tr><th>Summary</th><td>${data.summary || "Not available"}</td></tr>
+        </table>
+
+        <h4>📝 Transcript</h4>
+        <pre style="white-space: pre-wrap; border:1px solid #ccc; padding:10px;">
+${data.concatenated_transcript || "No transcript available"}
+        </pre>
+    `;
+
+    document.getElementById("result").innerHTML = html;
+}
+
+async function fetchCallList() {
+    document.getElementById("listDiv").style.display = "block";
+
+    const res = await fetch("/list");
+    const raw = await res.json();
+
+    console.log("RAW /list RESPONSE:", raw);  // ✅ DEBUG LINE
+
+    // ✅ SUPPORT MULTIPLE SHAPES
+    let data = raw;
+    if (raw.data) data = raw.data;
+    if (raw.calls) data = raw.calls;
+    if (raw.results) data = raw.results;
+
+    const tbody = document.getElementById("callTableBody");
+    tbody.innerHTML = "";
+
+    if (!Array.isArray(data)) {
+        tbody.innerHTML = "<tr><td colspan='4'>Invalid /list response format</td></tr>";
+        return;
+    }
+
+    data.forEach(call => {
+        const id = call.call_id || call.id || call.sid || null;
+
+        const tr = document.createElement("tr");
+
+        if (!id) {
+            tr.innerHTML = `<td colspan="4">❌ Missing call id</td>`;
+            tbody.appendChild(tr);
+            return;
+        }
+
+        tr.innerHTML = `
+            <td>${id}</td>
+            <td>${call.from_number || call.from || "-"}</td>
+            <td>${call.to_number || call.to || "-"}</td>
+            <td><button onclick="loadFromList('${id}')">View</button></td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+}
+
+function loadFromList(callId) {
+    currentCallId = callId;
+    document.getElementById("call_id").value = callId;
+    document.getElementById("postCallActions").style.display = "block";
+    getCallDetails();
+}
+</script>
+
+</body>
+</html>
