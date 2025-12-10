@@ -1,4 +1,4 @@
-from config import API_KEY,HTTP_TIMEOUT
+from config import API_KEY
 from config import BLAND_CALL_URL, ANALYZE_URL,STOP_CALL_URL,CALL_DETAILS_URL
 from schemas import CallRequest,CallAnalyze,CallList
 from utils.http_client import post_request, get_request
@@ -24,8 +24,7 @@ async def make_call(call_data: CallRequest):
     return await post_request(
         url= BLAND_CALL_URL,
         payload= payload,
-        headers= headers,
-        timeout= HTTP_TIMEOUT
+        headers= headers
     )
 
 
@@ -49,8 +48,7 @@ async def analyze_calls(analyze: CallAnalyze):
     return await post_request(
         url= URL,
         payload= payload,
-        headers= headers,
-        timeout= HTTP_TIMEOUT
+        headers= headers
     )
 
 
@@ -70,8 +68,7 @@ async def end_call(call_id: str):
     return await post_request(
         url= URL,
         payload= None,
-        headers= headers,
-        timeout= HTTP_TIMEOUT
+        headers= headers
     )
 
 
@@ -93,8 +90,7 @@ async def list_calls(list: CallList):
     return await get_request(
         url= URL,
         headers= headers,
-        params= params,
-        timeout= HTTP_TIMEOUT
+        params= params
     )
 
 async def details(call_id: str):
@@ -109,6 +105,5 @@ async def details(call_id: str):
     return await get_request(
         url= URL,
         headers= headers,
-        params= None,
-        timeout= HTTP_TIMEOUT
+        params= None
     )

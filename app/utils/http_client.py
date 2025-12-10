@@ -2,10 +2,12 @@ import httpx
 from httpx import Timeout
 from fastapi import HTTPException,status
 
+from config import HTTP_TIMEOUT
 
-async def post_request(url: str, payload: dict, headers: dict, timeout: float):
+
+async def post_request(url: str, payload: dict, headers: dict):
     try:
-        async with httpx.AsyncClient(timeout= Timeout(timeout)) as client:
+        async with httpx.AsyncClient(timeout= Timeout(HTTP_TIMEOUT)) as client:
             response = await client.post(
                 url,
                 json= payload, 
@@ -42,9 +44,9 @@ async def post_request(url: str, payload: dict, headers: dict, timeout: float):
         )
 
 
-async def get_request(url: str, headers: dict, params: dict, timeout: float):
+async def get_request(url: str, headers: dict, params: dict):
     try:
-        async with httpx.AsyncClient(timeout= Timeout(timeout)) as client:
+        async with httpx.AsyncClient(timeout= Timeout(HTTP_TIMEOUT)) as client:
             response = await client.get(
                 url,
                 params= params,
